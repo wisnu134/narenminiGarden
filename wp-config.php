@@ -18,15 +18,31 @@
  * @package WordPress
  */
 
-// ** Database settings - You can get this info from your web host ** //
-/** The name of the database for WordPress */
-define( 'DB_NAME', 'naureen_mini_garden' );
+// ** Database settings - Auto-detect Local (Laragon) vs Production (cPanel) ** //
+$is_local = (
+	( isset( $_SERVER['HTTP_HOST'] ) && preg_match( '/^(localhost|127\.0\.0\.1|.*\.(test|local))(:\d+)?$/i', $_SERVER['HTTP_HOST'] ) )
+	|| PHP_OS_FAMILY === 'Windows'
+);
 
-/** Database username */
-define( 'DB_USER', 'root' );
+if ( $is_local ) {
+	/** The name of the database for WordPress (Local) */
+	define( 'DB_NAME', 'naureen_mini_garden' );
 
-/** Database password */
-define( 'DB_PASSWORD', '' );
+	/** Database username (Local) */
+	define( 'DB_USER', 'root' );
+
+	/** Database password (Local) */
+	define( 'DB_PASSWORD', '' );
+} else {
+	/** The name of the database for WordPress (cPanel) */
+	define( 'DB_NAME', 'naureenm_nauuren_mini_garden' );
+
+	/** Database username (cPanel) */
+	define( 'DB_USER', 'naureenm_naureenm' );
+
+	/** Database password (cPanel) */
+	define( 'DB_PASSWORD', '{JB)R.#ph$3v2Kw(' );
+}
 
 /** Database hostname */
 define( 'DB_HOST', 'localhost' );
@@ -89,12 +105,17 @@ define( 'WP_DEBUG', false );
 
 /* Add any custom values between this line and the "stop editing" line. */
 
-// Dynamic Host URL agar bisa dibuka dari HP / Ngrok / Laptop Klien tanpa error CSS & gambar
-define('WP_HOME', 'http://wordpress.test');
-define('WP_SITEURL', 'http://wordpress.test');
-
-
-
+// Dynamic Host URL agar bisa dibuka dari lokal maupun domain live cPanel
+if ( isset( $_SERVER['HTTP_HOST'] ) ) {
+	$is_https = ( ! empty( $_SERVER['HTTPS'] ) && $_SERVER['HTTPS'] !== 'off' )
+		|| ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https' );
+	$protocol = $is_https ? 'https://' : 'http://';
+	define( 'WP_HOME', $protocol . $_SERVER['HTTP_HOST'] );
+	define( 'WP_SITEURL', $protocol . $_SERVER['HTTP_HOST'] );
+} else {
+	define( 'WP_HOME', 'http://wordpress.test' );
+	define( 'WP_SITEURL', 'http://wordpress.test' );
+}
 
 /* That's all, stop editing! Happy publishing. */
 
@@ -105,5 +126,3 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Sets up WordPress vars and included files. */
 require_once ABSPATH . 'wp-settings.php';
-
-
